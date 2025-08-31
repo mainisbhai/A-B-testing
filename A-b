@@ -1,0 +1,61 @@
+import pandas as pd
+from scipy import stats
+import numpy as np
+
+# --- 1. Create Sample Data ---
+# In a real-world scenario, you would load your data from a CSV or database.
+# Here, we'll create a sample DataFrame to replicate the video's example.
+# We'll simulate conversion data (1 for conversion, 0 for no conversion).
+data = {
+    # Facebook Ads: Let's assume a slightly lower conversion rate
+    'fb_ad_conversion': np.random.choice([0, 1], size=1000, p=[0.9, 0.1]),
+    # AdWords Ads: Let's assume a slightly higher conversion rate
+    'adwords_ad_conversion': np.random.choice([0, 1], size=1000, p=[0.88, 0.12])
+}
+df = pd.DataFrame(data)
+
+# --- 2. Calculate Mean Conversions ---
+# As shown in the video, the first step is to see the difference in the
+# average conversion rates between the two groups.
+mean_fb = df['fb_ad_conversion'].mean()
+mean_adwords = df['adwords_ad_conversion'].mean()
+
+print(f"Mean Conversion for Facebook Ads: {mean_fb:.4f}")
+print(f"Mean Conversion for AdWords Ads: {mean_adwords:.4f}")
+print("-" * 30)
+
+# --- 3. Perform Hypothesis Testing (A/B Test) ---
+# The video uses an independent t-test to determine if the difference
+# between the two groups is statistically significant.
+
+# H0 (Null Hypothesis): There is no difference in conversion rates.
+# H1 (Alternative Hypothesis): There is a significant difference in conversion rates.
+
+# We use `ttest_ind` from the `scipy.stats` library.
+# `equal_var=False` specifies that we are performing a Welch's t-test,
+# which does not assume that the two groups have equal variances. This is
+# a safer assumption to make.
+t_statistic, p_value = stats.ttest_ind(
+    df['fb_ad_conversion'],
+    df['adwords_ad_conversion'],
+    equal_var=False
+)
+
+print(f"T-statistic: {t_statistic:.4f}")
+print(f"P-value: {p_value:.4f}")
+print("-" * 30)
+
+# --- 4. Interpret the Results ---
+# We compare the p-value to a significance level (alpha), usually 0.05.
+alpha = 0.05
+
+if p_value < alpha:
+    print("The difference in conversion rates is statistically significant.")
+    print("We reject the null hypothesis.")
+    if mean_adwords > mean_fb:
+        print("AdWords Ads performed significantly better than Facebook Ads.")
+    else:
+        print("Facebook Ads performed significantly better than AdWords Ads.")
+else:
+    print("The difference in conversion rates is not statistically significant.")
+    print("We fail to reject the null hypothesis.")
